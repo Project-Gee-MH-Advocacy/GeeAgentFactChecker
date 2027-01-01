@@ -6,12 +6,16 @@ Check each factual claim against the original passages in a reviewed catalogue. 
 returns a verdict and supporting passage IDs to [GeeAgentOrchestrator](https://github.com/Project-Gee-MH-Advocacy/GeeAgentOrchestrator).
 An unsupported claim withholds the whole draft, even when the supplied audit approves it.
 
-[Run the tests](#1-run-the-tests) · [Follow a claim](#2-follow-a-claim) ·
-[Integrate](#3-integrate-the-library) · [Recover](#4-investigate-a-withheld-answer)
+**Table of contents**
+
+1. [Run the tests](#1-run-the-tests)
+2. [Follow a claim](#2-follow-a-claim)
+3. [Integrate the library](#3-integrate-the-library)
+4. [Investigate a withheld answer](#4-investigate-a-withheld-answer)
 
 > **Local verification** · Run `bash scripts/test.sh` with JDK 21.
 >
-> GitHub Actions is disabled. This repository has no workflow files. Record the revision, commands and results in your review.
+> GitHub Actions is paused. This repository has no workflow files. Record the revision, commands and local results in your review.
 > Keep Actions disabled until the owner explicitly resumes it.
 
 **Evidence coverage and confidence.** This library calculates evidence coverage across factual claims.
