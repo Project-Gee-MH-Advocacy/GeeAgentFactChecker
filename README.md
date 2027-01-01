@@ -85,15 +85,20 @@ class Example {
 `false` and the verdict’s `status()` is `NUMBER_MISMATCH`.
 The [executable examples](src/test/java/com/projectgee/factchecker/FactCheckerTest.java) also cover these decisions.
 
-| Change to the fixture                                               | Expected decision                                |
-| ------------------------------------------------------------------- | ------------------------------------------------ |
-| A trusted paraphrase preserves the hour and appointment restriction | `VERIFIED`                                       |
-| A paraphrase drops a required appointment condition                 | `MISSING_QUALIFICATION`                          |
-| The April edition arrives for a May request                         | `STALE_EDITION`                                  |
-| A reviewed bulletin conflicts with the Saturday schedule            | `CONFLICT` in either source order                |
-| A second sentence has no audit row                                  | `INCOMPLETE`                                     |
-| A citation appears twice or has no supporting row                   | `INVALID_CITATION`                               |
-| The checking thread has been interrupted                            | `INTERRUPTED` and the interrupt flag remains set |
+- **Change to the fixture** — A trusted paraphrase preserves the hour and appointment restriction
+  - **Expected decision** — `VERIFIED`
+- **Change to the fixture** — A paraphrase drops a required appointment condition
+  - **Expected decision** — `MISSING_QUALIFICATION`
+- **Change to the fixture** — The April edition arrives for a May request
+  - **Expected decision** — `STALE_EDITION`
+- **Change to the fixture** — A reviewed bulletin conflicts with the Saturday schedule
+  - **Expected decision** — `CONFLICT` in either source order
+- **Change to the fixture** — A second sentence has no audit row
+  - **Expected decision** — `INCOMPLETE`
+- **Change to the fixture** — A citation appears twice or has no supporting row
+  - **Expected decision** — `INVALID_CITATION`
+- **Change to the fixture** — The checking thread has been interrupted
+  - **Expected decision** — `INTERRUPTED` and the interrupt flag remains set
 
 ## 3. Integrate the library
 
@@ -159,10 +164,12 @@ It gives no probability that an answer is true. A zero denominator indicates una
 the audit approves a map claim against paper tickets in `guide:1`. The cited source is correct and the passage is wrong.
 Keep the schedule row fixed and change only the map reference.
 
-| Map claim refers to | Supported rows | Caller action |
-| --- | --- | --- |
-| `guide:1` · ticket policy | 1 of 2 | Withhold both claims |
-| `guide:2` · location of maps | 2 of 2 | Check the deadline and active request before display |
+- **Map claim refers to** — `guide:1` · ticket policy
+  - **Supported rows** — 1 of 2
+  - **Caller action** — Withhold both claims
+- **Map claim refers to** — `guide:2` · location of maps
+  - **Supported rows** — 2 of 2
+  - **Caller action** — Check the deadline and active request before display
 
 Changing the row order leaves both decisions unchanged. A check that compares only the source
 key would miss this error. Preserve the passage ordinal when converting an audit into Java records.
