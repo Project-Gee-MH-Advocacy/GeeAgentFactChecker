@@ -126,7 +126,7 @@ can still block a previously approved paraphrase.
 
 Validate transport fields and reject extra keys before constructing records. Bind the audit to the same request,
 source snapshot and exact draft. Split once into ordered segments and preserve that order for rendering.
-See the [generation and audit contracts](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/ENGINEERING.md#generation-and-audit-contracts)
+See the [generation and audit contracts](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/documentation/ENGINEERING.md#generation-and-audit-contracts)
 or, with private access, the [v2 prompt contract](https://github.com/Project-Gee-MH-Advocacy/GeeLargeLanguageModelPrompts/blob/main/evaluations/ask-gee.md).
 The earlier three-boolean audit cannot supply claim evidence.
 
@@ -178,5 +178,5 @@ references or draft content. Pass only approved aggregate outcomes to telemetry.
 issues with fictional examples. If a change rejects a known-good case, restore the last reviewed library and
 compatible prompt revision together, then rerun the affected fixtures and the consumer integration suite.
 
-[Engineering standards](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/standards/engineering.md)
-· [Review and release](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/standards/review-and-release.md)
+[Engineering standards](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/documentation/standards/engineering.md)
+· [Review and release](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/documentation/standards/review-and-release.md)
