@@ -31,6 +31,8 @@ public final class FactCheckerTest {
         coverage();
         bindingAndRecovery();
         invalidInputs();
+        inputLimits();
+        auditIntegrity();
         privacyAndInterruption();
         System.out.println("GeeAgentFactChecker checks passed.");
     }
@@ -135,12 +137,83 @@ public final class FactCheckerTest {
         expect(Status.NUMBER_MISMATCH, review(draft, check(new Claim(1, "D", "-")), SCHEDULE));
     }
 
+    private static void inputLimits() {
+        Draft good = draft(TEXT, "hours");
+        List<Passage> evidence = List.of(SCHEDULE);
+        expect(Status.MALFORMED, review(null, CHECK, SCHEDULE));
+        expect(Status.MALFORMED, review(good, null, SCHEDULE));
+        expect(Status.MALFORMED, FactChecker.verify(EDITION, null, good, CHECK));
+        expect(Status.MALFORMED, FactChecker.verify(EDITION, Arrays.asList(SCHEDULE, null), good, CHECK));
+        expect(Status.MALFORMED, FactChecker.verify(EDITION, java.util.Collections.nCopies(257, SCHEDULE), good, CHECK));
+        expect(Status.MALFORMED, review(good, check(), SCHEDULE));
+        expect(Status.MALFORMED, review(good, new Audit(List.of(ROW), true, true, "XX"), SCHEDULE));
+        expect(Status.MALFORMED, review(new Draft(List.of(TEXT), null, good.citations()), CHECK, SCHEDULE));
+        expect(Status.MALFORMED, review(draft(" ", "hours"), CHECK, SCHEDULE));
+        expect(Status.MALFORMED, review(new Draft(List.of("a".repeat(290), "b".repeat(290)),
+                QUESTION, good.citations()), CHECK, SCHEDULE));
+        for (String ask : List.of("No question", "Visit www.example.org?")) {
+            expect(Status.ASSUMPTIVE_ASK, review(new Draft(List.of(TEXT), ask, good.citations()), CHECK, SCHEDULE));
+        }
+        expect(Status.UNSAFE, review(draft("See <link>", "hours"), CHECK, SCHEDULE));
+        for (String invalid : new String[] {null, "-", "hours:1"}) {
+            expect(Status.INVALID_CITATION, FactChecker.verify(EDITION, evidence,
+                    new Draft(List.of(TEXT), QUESTION, Arrays.asList(invalid)), CHECK));
+        }
+        List<String> none = List.of();
+        for (Passage bad : List.of(new Passage(null, EDITION, TEXT), new Passage("bad", EDITION, TEXT),
+                new Passage("hours:1", EDITION, " "),
+                new Passage("hours:1", EDITION, TEXT, null, none, none),
+                new Passage("hours:1", EDITION, TEXT, java.util.Collections.nCopies(33, TEXT), none, none),
+                new Passage("hours:1", EDITION, TEXT, none, List.of(" "), none),
+                new Passage("hours:1", EDITION, TEXT, none, none, null),
+                new Passage("hours:1", EDITION, TEXT, none, none, java.util.Collections.nCopies(257, "guide:2")),
+                new Passage("hours:1", EDITION, TEXT, none, none, List.of("bad")))) {
+            expect(Status.MALFORMED, review(good, CHECK, bad));
+        }
+        expect(Status.UNSUPPORTED, review(good, CHECK, new Passage("hours:1", EDITION, "Too short")));
+        expect(Status.VERIFIED, review(draft(TEXT, "form"), check(new Claim(1, "S", "form:1")),
+                new Passage("form:1", EDITION, TEXT)));
+    }
+
+    private static void auditIntegrity() {
+        Result empty = new Result(Status.VERIFIED, 0, 0, List.of());
+        assert !empty.accepted() && empty.coveragePercent() == 0;
+        assert !new Result(Status.VERIFIED, 1, 2, List.of()).accepted();
+        Draft request = draft("Ask staff for help.", "hours");
+        Claim neutral = new Claim(1, "X", "-");
+        for (Claim bad : List.of(new Claim(2, "S", SCHEDULE.id()), new Claim(1, null, "-"),
+                new Claim(1, "S", null), new Claim(1, "X", SCHEDULE.id()), new Claim(1, "U", SCHEDULE.id()))) {
+            expect(Status.MALFORMED, review(request, check(bad), SCHEDULE));
+        }
+        expect(Status.MALFORMED, review(request, check(ROW, neutral), SCHEDULE));
+        expect(Status.MALFORMED, review(request, check(neutral, ROW), SCHEDULE));
+        expect(Status.MALFORMED, review(draft("Ask why you must wait.", "hours"), check(neutral), SCHEDULE));
+        Result refused = review(request, check(new Claim(1, "U", "-"), new Claim(1, "C", "-")), SCHEDULE);
+        expect(Status.UNSUPPORTED, refused);
+        assert refused.totalClaims() == 2 && refused.supportedClaims() == 0;
+    }
+
     private static void privacyAndInterruption() {
         List<String> segments = new ArrayList<>(List.of(TEXT));
         Draft draft = new Draft(segments, QUESTION, List.of("hours"));
         segments.clear();
         expect(Status.VERIFIED, review(draft, CHECK, SCHEDULE));
         assert !draft.toString().contains(TEXT) && !SCHEDULE.toString().contains(TEXT);
+        assert !ROW.toString().contains(SCHEDULE.id()) && !CHECK.toString().contains(SCHEDULE.id());
+        // Interrupt after entry, during validation. Never race a timer against a review.
+        var interrupted = new java.util.AbstractList<Passage>() {
+            @Override public int size() { return 1; }
+            @Override public Passage get(int index) {
+                Thread.currentThread().interrupt();
+                return SCHEDULE;
+            }
+        };
+        try {
+            expect(Status.INTERRUPTED, FactChecker.verify(EDITION, interrupted, draft, CHECK));
+            assert Thread.currentThread().isInterrupted();
+        } finally {
+            Thread.interrupted();
+        }
         Thread.currentThread().interrupt();
         try {
             expect(Status.INTERRUPTED, review(draft, CHECK, SCHEDULE));
