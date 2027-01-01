@@ -11,7 +11,7 @@ An unsupported claim withholds the whole draft, even when the supplied audit app
 
 > **Local verification** · Run `bash scripts/test.sh` with JDK 21.
 >
-> GitHub Actions is paused. Record the revision, commands and results in your review.
+> GitHub Actions is disabled. This repository has no workflow files. Record the revision, commands and results in your review.
 > Keep Actions disabled until the owner explicitly resumes it.
 
 **Evidence coverage and confidence.** This library calculates evidence coverage across factual claims.
@@ -122,7 +122,8 @@ can still block a previously approved paraphrase.
 
 Validate transport fields and reject extra keys before constructing records. Bind the audit to the same request,
 source snapshot and exact draft. Split once into ordered segments and preserve that order for rendering.
-Use the [v2 prompt contract](https://github.com/Project-Gee-MH-Advocacy/GeeLargeLanguageModelPrompts/blob/main/evaluations/ask-gee.md).
+See the [generation and audit contracts](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/ENGINEERING.md#generation-and-audit-contracts)
+or, with private access, the [v2 prompt contract](https://github.com/Project-Gee-MH-Advocacy/GeeLargeLanguageModelPrompts/blob/main/evaluations/ask-gee.md).
 The earlier three-boolean audit cannot supply claim evidence.
 
 - `Draft` carries up to 12 segments, 580 combined Java string units including spaces, a question of up to 195
