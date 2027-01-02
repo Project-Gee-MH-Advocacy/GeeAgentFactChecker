@@ -11,5 +11,5 @@ printf '%s\n' "$compiler"
 classes="$(mktemp -d "${TMPDIR:-/tmp}/gee-fact-checker.XXXXXXXX")"
 trap 'rm -rf "$classes"' EXIT
 javac --source "$release" --target "$release" -encoding UTF-8 -Xlint:all -Werror -d "$classes" \
-  src/main/java/com/projectgee/factchecker/*.java src/test/java/com/projectgee/factchecker/*.java
+  src/com/projectgee/factchecker/*.java tst/com/projectgee/factchecker/*.java
 java -ea -cp "$classes" com.projectgee.factchecker.FactCheckerTest

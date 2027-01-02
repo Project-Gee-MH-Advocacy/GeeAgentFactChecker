@@ -83,7 +83,7 @@ class Example {
 `check()` returns `true`. In the `Draft` constructor only, replace `List.of(text)` with
 `List.of(text.replace("10:00", "11:00"))`. Keep the trusted passage unchanged. Now `check()` returns
 `false` and the verdict’s `status()` is `NUMBER_MISMATCH`.
-The [executable examples](src/test/java/com/projectgee/factchecker/FactCheckerTest.java) also cover these decisions.
+The [executable examples](tst/com/projectgee/factchecker/FactCheckerTest.java) also cover these decisions.
 
 - **Change to the fixture** — A trusted paraphrase preserves the hour and appointment restriction
   - **Expected decision** — `VERIFIED`
@@ -102,9 +102,9 @@ The [executable examples](src/test/java/com/projectgee/factchecker/FactCheckerTe
 
 ## 3. Integrate the library
 
-Compile the Java sources under `src/main/java` at a reviewed Git revision. Keep the revision with the
+Compile the Java sources under `src` at a reviewed Git revision. Keep the revision with the
 consumer build until a versioned library is published. The only runtime dependency is the Java standard library.
-Call [FactChecker.verify](src/main/java/com/projectgee/factchecker/FactChecker.java) once per draft.
+Call [FactChecker.verify](src/com/projectgee/factchecker/FactChecker.java) once per draft.
 
 **Private DEV integration.** `GeeAgentBusinessLogicImpl` sends only passages from cited sources
 to the reviewer. The `GeeRpcFormat` v1 contract checks the shape of the returned audit.
@@ -145,8 +145,8 @@ The earlier three-boolean audit cannot supply claim evidence.
 - The caller bounds incoming data before decoding. The library accepts up to 256 distinct passages,
   up to 720 Java string units each, and requires at least four words for support.
 
-[EvidenceRules](src/main/java/com/projectgee/factchecker/EvidenceRules.java) validates the input and wording.
-[AuditReview](src/main/java/com/projectgee/factchecker/AuditReview.java) resolves the references and checks coverage.
+[EvidenceRules](src/com/projectgee/factchecker/EvidenceRules.java) validates the input and wording.
+[AuditReview](src/com/projectgee/factchecker/AuditReview.java) resolves the references and checks coverage.
 The library cannot discover unreported contradictions, authenticate a catalogue or judge clinical or legal merit.
 
 ### 3.3 Use the decision
@@ -160,7 +160,7 @@ factual audit rows. Neutral requests do not enter the denominator. One supported
 50% evidence coverage and the **entire draft stays withheld**. Coverage measures the supplied audit rows only.
 It gives no probability that an answer is true. A zero denominator indicates unavailable coverage.
 
-**Try a wrong passage within the right source.** In the [binding and recovery test](src/test/java/com/projectgee/factchecker/FactCheckerTest.java),
+**Try a wrong passage within the right source.** In the [binding and recovery test](tst/com/projectgee/factchecker/FactCheckerTest.java),
 the audit approves a map claim against paper tickets in `guide:1`. The cited source is correct and the passage is wrong.
 Keep the schedule row fixed and change only the map reference.
 
@@ -187,3 +187,10 @@ compatible prompt revision together, then rerun the affected fixtures and the co
 
 [Engineering standards](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/documentation/standards/engineering.md)
 · [Review and release](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation/blob/main/documentation/standards/review-and-release.md)
+
+## Build checks
+
+Run `make build` with [GeeTestingPlatform](https://github.com/Project-Gee-MH-Advocacy/GeeTestingPlatform#build-with-java-checks)
+beside this checkout. Follow its setup for JDK 21, Node.js 24, Checkstyle
+and JaCoCo. The build checks Java packages, style and script tests.
+Production Java requires 100% branch and at least 90% line coverage.
