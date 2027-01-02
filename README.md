@@ -37,6 +37,8 @@ flowchart TD
     C -->|No| R
     F -->|No| R
     G -->|No| R
+    H --> caller["Caller"]
+    R --> caller
 ```
 
 The caller supplies a trusted source snapshot and an independent audit of the same draft.
@@ -57,9 +59,11 @@ A successful run prints `GeeAgentFactChecker checks passed.` No network, account
 
 ## 2. Follow a claim
 
-The fictional Sample Library has a May schedule. The reviewed passage reads
-“The room opens at 10:00 by appointment only.” An independent audit assigns the first sentence to
-the first passage in the schedule.
+Can a reader walk in at 10:00? The fictional May schedule says **“The room opens at 10:00 by appointment only.”**
+Dropping the last three words changes what the reader can do. The verifier checks both the number
+and any condition the catalogue marks as required.
+
+The example uses one passage, one draft sentence and one audit row. Read the verdict before showing the draft.
 
 ```java
 import com.projectgee.factchecker.FactChecker;
@@ -70,20 +74,42 @@ import com.projectgee.factchecker.FactChecker.Passage;
 import java.util.List;
 
 class Example {
+    public static void main(String[] args) {
+        check();
+    }
+
     static boolean check() {
         String text = "The room opens at 10:00 by appointment only.";
         Passage passage = new Passage("hours:1", "may-2030", text);
         Draft draft = new Draft(List.of(text), "Could you explain my options?", List.of("hours"));
         Audit audit = new Audit(List.of(new Claim(1, "S", "hours:1")), true, true, "X");
-        return FactChecker.verify("may-2030", List.of(passage), draft, audit).accepted();
+        var verdict = FactChecker.verify("may-2030", List.of(passage), draft, audit);
+        System.out.println(verdict.status());
+        return verdict.accepted();
     }
 }
 ```
+
+To run it, save the block as `Example.java` in a new temporary directory. From the repository root,
+set `EXAMPLE` to its absolute path and use JDK 21.
+
+~~~bash
+: "${EXAMPLE:?Set EXAMPLE to the directory containing Example.java}"
+sources=src/com/projectgee/factchecker
+if [ ! -d "$sources" ]; then sources=src/main/java/com/projectgee/factchecker; fi
+javac --release 21 -d "$EXAMPLE" "$sources"/*.java "$EXAMPLE/Example.java"
+java -cp "$EXAMPLE" Example
+~~~
+
+Expect `VERIFIED`. Remove the temporary directory when you finish both runs.
 
 `check()` returns `true`. In the `Draft` constructor only, replace `List.of(text)` with
 `List.of(text.replace("10:00", "11:00"))`. Keep the trusted passage unchanged. Now `check()` returns
 `false` and the verdict’s `status()` is `NUMBER_MISMATCH`.
 The [executable examples](src/test/java/com/projectgee/factchecker/FactCheckerTest.java) also cover these decisions.
+
+Recompile and rerun to see the changed verdict. The condition test below uses a richer passage
+that marks “by appointment only” as required.
 
 - **Change to the fixture** — A trusted paraphrase preserves the hour and appointment restriction
   - **Expected decision** — `VERIFIED`
